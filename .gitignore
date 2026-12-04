@@ -5,6 +5,10 @@ dist/
 .DS_Store
 *.log
 settings.json
+user.db*
+catalog.db*
+data/seed.db-wal
+data/seed.db-shm
 coverage/
 .vscode/
 .idea/

@@ -1,17 +1,29 @@
 # Plex Media Discovery
 
-A desktop app (Electron) for discovering movies, keeping a watchlist, and seeing at a glance what is already in your [Plex](https://www.plex.tv) library.
+A desktop app for discovering movies, keeping a watchlist, and seeing at a glance what is already in your [Plex](https://www.plex.tv) library. Built with Electron for macOS, Windows, and Linux.
 
-- **Browse offline.** A bundled catalog of ~43,000 notable films (early cinema through 2023) with genres, cast and crew, collections, and curated lists. No account or network needed.
-- **Go online with TMDB.** Add a free [TMDB](https://www.themoviedb.org/settings/api) API key for newer releases, trailers, similar movies, and where-to-watch info.
-- **Know what you already own.** Scan your Plex server and every grid, filter, and detail view shows an **In Plex** badge. Filter to *In Plex* or *Not in Plex*.
-- **Watchlist.** Click the ☆ on any movie to add it to your local watchlist. Export it as CSV or JSON, and optionally sync it with your Plex account Watchlist.
-- **Lists.** Browse bundled rankings (AFI, NYT, Sight and Sound), open a public TMDB list, or import a CSV such as a [Letterboxd export](https://letterboxd.com/data/export/).
-- **Search every way.** Title, cast/crew filmography, collections, lists, trending/popular feeds, and streaming-service discovery by country.
+## Features
+
+- **Offline catalog:** Browse roughly 43,000 films with genres, credits, collections, and curated lists. No account or connection is needed for catalog data; poster images require a connection.
+- **Search and discover:** Search titles, cast and crew, collections, and lists. Filter titles by year, genre, runtime, rating, Plex library, and watchlist. With TMDB, browse popular and upcoming films or explore streaming availability by country and provider.
+- **Movie details:** See cast, crew, ratings, collections, and more. A TMDB API key adds trailers, similar movies, and where-to-watch information when available.
+- **Plex library:** Scan your server to mark movies already in Plex and filter results by library status.
+- **Watchlist:** Save movies locally, import or export CSV, export JSON, and optionally sync with your Plex account Watchlist.
+- **Lists:** Explore bundled AFI, New York Times, and Sight and Sound lists, open public TMDB lists, or import a CSV such as a [Letterboxd export](https://letterboxd.com/data/export/).
+
+## Screenshots
+
+Browse and filter the offline catalog:
+
+![Movie search results and filters](docs/screenshots/browse.png)
+
+Explore movie details, cast, and crew:
+
+![Movie details with cast and crew](docs/screenshots/movie-details.png)
 
 ## Getting started
 
-Requires Node.js 22 or newer.
+Requires Node.js 22.13 or newer and npm.
 
 ```bash
 npm install
@@ -25,7 +37,7 @@ Open **Settings** (⚙) and add:
 | TMDB API key *(optional)* | Online search, trailers, streaming info, catalog updates | [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) (v3 key or v4 read token) |
 | Plex host, port, token *(optional)* | "In Plex" badges and Watchlist sync | Your server's address, and an [X-Plex-Token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/) |
 
-Secrets are encrypted with your operating system's keychain (Electron `safeStorage`) when it is available.
+Secrets are encrypted with your operating system's keychain (Electron `safeStorage`) when available. If encryption is unavailable, they are stored as plaintext in the local settings file. Plex server connections use HTTP unless **Use HTTPS** is enabled in Settings.
 
 ### Plex Watchlist sync
 
@@ -38,8 +50,8 @@ With a Plex token saved you can turn on *Mirror watchlist changes to my Plex acc
 
 ## Data, privacy, and attribution
 
-- Everything you create (watchlist, imported lists, settings, caches) is stored locally in the app's user-data folder.
-- Network requests go only to: `api.themoviedb.org` and `image.tmdb.org` (when you configure TMDB), YouTube thumbnails (trailer previews, opened in your browser on click), your own Plex server, and `discover.provider.plex.tv` (only if you use Watchlist sync).
+- Everything you create (watchlist, imported lists, settings, caches) is stored locally in the app's user-data folder. Keep that folder and its databases out of public repositories.
+- Network requests go to `image.tmdb.org` for available posters and profiles, `api.themoviedb.org` when you configure TMDB, YouTube for trailer thumbnails, your own Plex server, and `discover.provider.plex.tv` when you use Watchlist sync. External links open in your browser.
 - The bundled catalog contains only TMDB-derived metadata (titles, years, ratings, genres, credits, collections) and a few widely published rankings. It contains no file, download, or release information.
 - This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data is provided by JustWatch via TMDB.
 - Not affiliated with or endorsed by Plex Inc.

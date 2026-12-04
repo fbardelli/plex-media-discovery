@@ -19,7 +19,7 @@ const MOVIE = {
     crew: [{ name: 'Dee Director', job: 'Director', department: 'Directing' }],
   },
   videos: { results: [{ site: 'YouTube', type: 'Trailer', key: 'abc', name: 'Official' }, { site: 'Vimeo', type: 'Trailer', key: 'x' }] },
-  similar: { results: [{ id: 5, title: 'Other', release_date: '2020-01-01' }, { id: 6, title: 'Hidden', adult: true }] },
+  similar: { results: [{ id: 5, title: 'Other', release_date: '2020-01-01', poster_path: '/other.jpg' }, { id: 7, title: 'No Poster', release_date: '2021-01-01' }, { id: 6, title: 'Hidden', adult: true }] },
   'watch/providers': { results: { US: { flatrate: [{ provider_name: 'StreamCo', logo_path: '/s.jpg' }] } } },
   external_ids: { imdb_id: 'tt1' },
 };
@@ -57,7 +57,9 @@ test('online details map TMDB data and remember the movie in the catalog', async
   assert.deepEqual(d.directors, ['Dee Director']);
   assert.equal(d.cast[0].profileUrl, 'https://image.tmdb.org/t/p/w185/a.jpg');
   assert.deepEqual(d.trailers, [{ key: 'abc', name: 'Official' }]);
-  assert.deepEqual(d.similar.map((m) => m.title), ['Other']);
+  assert.deepEqual(d.similar.map((m) => m.title), ['Other', 'No Poster']);
+  assert.equal(d.similar[0].posterUrl, 'https://image.tmdb.org/t/p/w342/other.jpg');
+  assert.equal(d.similar[1].posterUrl, null);
   assert.equal(d.streaming.stream[0].name, 'StreamCo');
   assert.equal(d.backdropUrl, 'https://image.tmdb.org/t/p/w1280/b.jpg');
 

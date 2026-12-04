@@ -70,6 +70,20 @@ test('bundled lists resolve to catalog movies in rank order', async (t) => {
   assert.ok(result.movies[0].rank <= result.movies[1].rank);
 });
 
+test('list entries without IDs match catalog titles and years', async (t) => {
+  const { services, cleanup } = fixture();
+  t.after(cleanup);
+  services.userDb.prepare('INSERT INTO user_lists (id, name, source) VALUES (?, ?, ?)').run('user-test', 'Test', 'CSV import');
+  const insert = services.userDb.prepare('INSERT INTO user_list_items (list_id, rank, title, year, tmdb_id) VALUES (?, ?, ?, ?, ?)');
+  insert.run('user-test', 1, "Singin' in the Rain", 1952, null);
+  insert.run('user-test', 2, 'No Country for Old Men', 2007, null);
+  insert.run('user-test', 3, 'No Country for Old Men', 2008, null);
+  const { movies } = await services.getList({ id: 'user-test' });
+  assert.deepEqual(movies.map((movie) => movie.tmdbId), [872, 6977, null]);
+  assert.deepEqual(movies.map((movie) => movie.rank), [1, 2, 3]);
+  assert.ok(movies[0].posterUrl);
+});
+
 test('filmography lists each movie once, merging roles', async (t) => {
   const { services, cleanup } = fixture();
   t.after(cleanup);

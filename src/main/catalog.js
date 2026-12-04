@@ -264,11 +264,12 @@ class Catalog {
       .all(id);
     return {
       list: { ...list, isUserList: Boolean(user) },
-      movies: rows.map((r) =>
-        r.tmdb_id
-          ? { ...fromCatalogRow(r), rank: r.rank }
-          : { tmdbId: null, title: r.list_title, year: r.list_year, rank: r.rank, posterPath: null, inPlex: false, inWatchlist: false }
-      ),
+      movies: rows.map((r) => {
+        const movie = r.tmdb_id ? fromCatalogRow(r) : r.list_year ? this.findByTitleYear(r.list_title, r.list_year) : null;
+        return movie
+          ? { ...movie, rank: r.rank }
+          : { tmdbId: null, title: r.list_title, year: r.list_year, rank: r.rank, posterPath: null, inPlex: false, inWatchlist: false };
+      }),
     };
   }
 }

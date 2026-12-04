@@ -160,7 +160,7 @@ function createServices({ dataDir, seedFile, cipher = null, fetchImpl = fetch })
         details.warning = 'Showing offline data. Add a TMDB API key in Settings for trailers, streaming info, and more.';
       }
       const [decorated] = library.decorate([details]);
-      return { ...details, inPlex: decorated.inPlex, inWatchlist: decorated.inWatchlist };
+      return { ...details, inPlex: decorated.inPlex, inWatchlist: decorated.inWatchlist, similar: library.decorate(details.similar || []) };
     },
 
     // ---- plex ----
