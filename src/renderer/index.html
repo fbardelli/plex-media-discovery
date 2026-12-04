@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plex Media Discovery</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Plex Media Discovery</h1>
+      <nav class="tabs">
+        <button data-tab="browse" class="tab active">Browse</button>
+        <button data-tab="watchlist" class="tab">Watchlist <span class="count" id="watchCount">0</span></button>
+      </nav>
+      <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+    </header>
+
+    <div id="banner" class="banner" hidden>
+      Running in offline mode with the bundled catalog.
+      <button id="bannerSettings" class="link">Add a free TMDB API key</button>
+      for newer releases, trailers, streaming info and more.
+    </div>
+
+    <main>
+      <section id="browseView">
+        <div class="toolbar">
+          <select id="modeSelect" aria-label="Search mode"></select>
+          <input id="searchInput" type="text" list="suggestions" autocomplete="off" placeholder="Search by title…" />
+          <datalist id="suggestions"></datalist>
+          <button id="searchBtn" class="primary">Search</button>
+        </div>
+        <div id="filterBar" class="filters"></div>
+        <div id="context"></div>
+        <div id="results" class="results"></div>
+        <div id="pagerBox"></div>
+      </section>
+
+      <section id="watchlistView" hidden>
+        <div id="watchlistBody"></div>
+      </section>
+    </main>
+
+    <footer class="attribution">
+      This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data provided by JustWatch.
+    </footer>
+
+    <div class="modal" id="movieModal">
+      <div class="movie-modal-content">
+        <button id="movieModalClose" class="icon-btn close" title="Close">✕</button>
+        <div id="movieModalBody"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+      <div class="dialog wide-dialog" id="settingsBody"></div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <script src="js/util.js"></script>
+    <script src="js/grid.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/browse.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
