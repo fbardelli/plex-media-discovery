@@ -19,7 +19,8 @@ const MOVIE = {
     crew: [{ name: 'Dee Director', job: 'Director', department: 'Directing' }],
   },
   videos: { results: [{ site: 'YouTube', type: 'Trailer', key: 'abc', name: 'Official' }, { site: 'Vimeo', type: 'Trailer', key: 'x' }] },
-  similar: { results: [{ id: 5, title: 'Other', release_date: '2020-01-01', poster_path: '/other.jpg' }, { id: 7, title: 'No Poster', release_date: '2021-01-01' }, { id: 6, title: 'Hidden', adult: true }] },
+  recommendations: { results: [{ id: 5, title: 'Other', release_date: '2020-01-01', poster_path: '/other.jpg' }, { id: 7, title: 'No Poster', release_date: '2021-01-01' }, { id: 6, title: 'Hidden', adult: true }] },
+  similar: { results: [{ id: 8, title: 'Fallback', release_date: '2019-01-01' }, { id: 9, title: 'Hidden fallback', adult: true }] },
   'watch/providers': { results: { US: { flatrate: [{ provider_name: 'StreamCo', logo_path: '/s.jpg' }] } } },
   external_ids: { imdb_id: 'tt1' },
 };
@@ -30,6 +31,7 @@ function fakeTmdb() {
     const u = new URL(url);
     requests.push(u.pathname + u.search);
     if (u.pathname === '/3/movie/999001') return json(MOVIE);
+    if (u.pathname === '/3/movie/999002') return json({ ...MOVIE, id: 999002, recommendations: { results: [{ id: 6, adult: true }] } });
     if (u.pathname === '/3/movie/999666') return json({ ...MOVIE, id: 999666, adult: true });
     if (u.pathname === '/3/search/movie') return json({ results: [{ id: 999001, title: 'Test Film', release_date: '2025-03-04' }, { id: 1, title: 'Bad', adult: true }], total_results: 2, total_pages: 1 });
     if (u.pathname === '/3/discover/movie') return json({ results: [{ id: 999001 }], total_pages: 1, total_results: 1 });
@@ -48,7 +50,7 @@ function fixture() {
 }
 
 test('online details map TMDB data and remember the movie in the catalog', async (t) => {
-  const { services, cleanup } = fixture();
+  const { services, requests, cleanup } = fixture();
   t.after(cleanup);
   const d = await services.movieDetails({ tmdbId: 999001 });
   assert.equal(d.source, 'tmdb');
@@ -60,12 +62,20 @@ test('online details map TMDB data and remember the movie in the catalog', async
   assert.deepEqual(d.similar.map((m) => m.title), ['Other', 'No Poster']);
   assert.equal(d.similar[0].posterUrl, 'https://image.tmdb.org/t/p/w342/other.jpg');
   assert.equal(d.similar[1].posterUrl, null);
+  assert.match(requests[0], /recommendations/);
   assert.equal(d.streaming.stream[0].name, 'StreamCo');
   assert.equal(d.backdropUrl, 'https://image.tmdb.org/t/p/w1280/b.jpg');
 
   assert.equal(services.catalog.get(999001).title, 'Test Film');
   assert.ok(services.catalog.search({ query: 'test film' }).movies.some((m) => m.tmdbId === 999001));
   assert.equal(services.catalog.collectionMovies(777001).movies.length, 1);
+});
+
+test('online details fall back to non-adult similar movies when recommendations are unavailable', async (t) => {
+  const { services, cleanup } = fixture();
+  t.after(cleanup);
+  const d = await services.movieDetails({ tmdbId: 999002 });
+  assert.deepEqual(d.similar.map((movie) => movie.title), ['Fallback']);
 });
 
 test('adult-flagged titles are refused', async (t) => {

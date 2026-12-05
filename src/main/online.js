@@ -98,7 +98,7 @@ class Online {
 
   async details(tmdbId) {
     const d = await this.tmdb.get(`/movie/${tmdbId}`, {
-      append_to_response: 'credits,videos,similar,watch/providers,external_ids',
+      append_to_response: 'credits,videos,recommendations,similar,watch/providers,external_ids',
     });
     if (d.adult) throw new TmdbError('This title is not available.', 404);
 
@@ -107,6 +107,8 @@ class Online {
     const mapProviders = (list) => (list || []).map((p) => ({ name: p.provider_name, logoUrl: imageUrl(p.logo_path, 'w92') }));
     const crew = d.credits?.crew || [];
     const movie = fromTmdb(d);
+    const recommendations = (d.recommendations?.results || []).filter((r) => !r.adult);
+    const similar = (d.similar?.results || []).filter((r) => !r.adult);
 
     // Remember what we've seen so it's searchable offline next time.
     this.catalog.upsertMovie({
@@ -145,7 +147,7 @@ class Online {
       trailers: (d.videos?.results || [])
         .filter((v) => v.site === 'YouTube' && v.type === 'Trailer')
         .map((v) => ({ key: v.key, name: v.name })),
-      similar: (d.similar?.results || []).filter((r) => !r.adult).slice(0, 12).map(fromTmdb),
+      similar: (recommendations.length ? recommendations : similar).slice(0, 12).map(fromTmdb),
       streaming: {
         region,
         stream: mapProviders(providers.flatrate),
